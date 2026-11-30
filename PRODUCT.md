@@ -16,7 +16,7 @@ A full hearing test takes 60 minutes and many customers need less. Up to three o
 Runs after booking is complete, so nothing here may put the booking at risk. Reviewed by senior engineers as a job application demo.
 
 ## Capabilities and Constraints
-- Duration is 30 minutes for "Quick hearing check", or for a hearing aid wearer tested in the last 12 months. Everything else, including "Not sure" and no answer, stays at 60.
+- Duration is 30 minutes for "Quick hearing check", or for a hearing aid wearer tested in the last 12 months who does not ask for the full test (decided 2026-11-30). Everything else, including "Not sure" and no answer, stays at 60.
 - The customer can always keep 60 minutes. Changing an answer re-evaluates.
 - No login and no real backend: a mock API over localStorage with latency and random failure.
 - Two pages only: confirmation and an internal KPI view. English (default) and German.

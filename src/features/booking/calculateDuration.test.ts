@@ -32,11 +32,10 @@ describe("calculateDuration", () => {
       { wearsHearingAids: "yes", testedRecently: "yes", need: "notSure" },
       30,
     ],
-    // As briefed: either rule is enough, even next to "full". Open product question, see README.
     [
       "wearer with a recent test who asks for a full test",
       { wearsHearingAids: "yes", testedRecently: "yes", need: "full" },
-      30,
+      60,
     ],
     ["wearer, test not answered", { wearsHearingAids: "yes" }, 60],
     ["recent test, wearing not answered", { testedRecently: "yes" }, 60],
@@ -66,15 +65,15 @@ describe("calculateDuration", () => {
     expect(calculateDuration(answers)).toBe(expected)
   })
 
-  test("shortens exactly 15 of the 48 possible answer combinations", () => {
+  test("shortens exactly 14 of the 48 possible answer combinations", () => {
     const shortened = WEARS.flatMap((wearsHearingAids) =>
       TESTED.flatMap((testedRecently) =>
         NEED.map((need) => ({ wearsHearingAids, testedRecently, need }))
       )
     ).filter((answers) => calculateDuration(answers) === 30)
 
-    // 12 with "quick", plus the 3 other needs of a recently tested wearer.
-    expect(shortened).toHaveLength(15)
+    // 12 with "quick", plus a recently tested wearer with need unanswered or not sure.
+    expect(shortened).toHaveLength(14)
   })
 
   test("does not change its input", () => {
