@@ -1,0 +1,22 @@
+{
+  "themes": ["light"],
+  "viewports": [
+    { "name": "phone", "width": 390, "height": 844 },
+    { "name": "tablet", "width": 768, "height": 1024 },
+    { "name": "desktop", "width": 1280, "height": 800 }
+  ],
+  "routes": [
+    {
+      "name": "stub",
+      "path": "/",
+      "waitFor": "h1",
+      "text": ["Demo Hörakustik"]
+    },
+    {
+      "name": "spa-fallback",
+      "path": "/kpi",
+      "viewports": ["phone"],
+      "waitFor": "h1"
+    }
+  ]
+}
