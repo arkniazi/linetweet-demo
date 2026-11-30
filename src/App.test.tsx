@@ -6,14 +6,23 @@ import {
   screen,
 } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeEach, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+
+import { QueryClientProvider } from "@tanstack/react-query"
 
 import { App } from "@/App"
+import { applyMockMode, resetMockConfig, setMockConfig } from "@/api/mockConfig"
+import { createQueryClient } from "@/lib/queryClient"
 import { useLocaleStore } from "@/features/locale/localeStore"
 
 function openAt(path: string) {
   window.history.replaceState(null, "", path)
-  render(<App />)
+  applyMockMode()
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <App />
+    </QueryClientProvider>
+  )
 }
 
 const title = () => screen.getByRole("heading", { level: 1 })
@@ -21,16 +30,24 @@ const title = () => screen.getByRole("heading", { level: 1 })
 beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn())
   useLocaleStore.setState({ locale: "en" })
+  setMockConfig({ failureRate: 0, minLatencyMs: 0, maxLatencyMs: 0 })
 })
 
-test("/ shows the confirmation", () => {
+afterEach(resetMockConfig)
+
+const confirmed = () =>
+  screen.findByRole("heading", { name: "Your appointment is confirmed." })
+
+test("/ loads and shows the confirmation", async () => {
   openAt("/")
-  expect(title()).toHaveAccessibleName("Your appointment is confirmed.")
+  expect(title()).toHaveAccessibleName("Your appointment")
+  expect(await confirmed()).toBeInTheDocument()
+  expect(screen.getByText("10:00–11:00")).toBeInTheDocument()
 })
 
 test("/kpi shows the KPI page", () => {
   openAt("/kpi")
-  expect(title()).toHaveAccessibleName("KPI")
+  expect(title()).toHaveAccessibleName("Time freed by the optional questions")
 })
 
 test("an unknown path leads back to the appointment, and browser back works", async () => {
@@ -42,8 +59,7 @@ test("an unknown path leads back to the appointment, and browser back works", as
     screen.getByRole("link", { name: "Go to your appointment" })
   )
   expect(window.location.pathname).toBe("/")
-  expect(title()).toHaveAccessibleName("Your appointment is confirmed.")
-  expect(title()).toHaveFocus()
+  expect(await confirmed()).toHaveFocus()
 
   const popped = new Promise((resolve) =>
     window.addEventListener("popstate", resolve, { once: true })
@@ -77,9 +93,11 @@ test("a Ctrl click on an in-app link is left to the browser", () => {
 
 test("a failed load can be reloaded", async () => {
   openAt("/?mock=load-fail")
-  expect(screen.getByRole("alert")).toBeInTheDocument()
+  expect(await screen.findByRole("alert")).toBeInTheDocument()
+
+  setMockConfig({ failureRate: 0 })
   await userEvent.click(screen.getByRole("button", { name: "Load again" }))
-  expect(title()).toHaveAccessibleName("Your appointment is confirmed.")
+  expect(await confirmed()).toHaveFocus()
 })
 
 test("a slow load stays in the loading state", () => {

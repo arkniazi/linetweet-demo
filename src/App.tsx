@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { ConfirmationPage } from "@/features/booking/confirmation/ConfirmationPage"
 import { StoreHeader } from "@/features/booking/confirmation/StoreHeader"
+import { useBooking } from "@/features/booking/useBooking"
 import { useDocumentTitle } from "@/features/locale/useDocumentTitle"
-import { useT } from "@/features/locale/useT"
+import { useLocale, useT } from "@/features/locale/useT"
+import { KpiPage } from "@/features/kpi/KpiPage"
 import { linkProps, usePathname } from "@/lib/usePathname"
-import { bookingFixture } from "@/test/fixtures"
 
 export function App() {
   const pathname = usePathname()
@@ -29,41 +30,41 @@ function Route({ pathname }: { pathname: string }) {
     case "/":
       return <ConfirmationRoute />
     case "/kpi":
-      return <KpiRoutePlaceholder />
+      return <KpiRoute />
     default:
       return <NotFoundPage />
   }
 }
 
-// MAINTAINER: temporary wiring. Replace the fixture and ?mock= with useBooking, and pass the questions card as children.
-function ConfirmationRoute() {
-  const mock = new URLSearchParams(window.location.search).get("mock")
-  const [reloaded, setReloaded] = useState(false)
-  const onReload = () => setReloaded(true)
+// There is one demo booking. A real page would take the id from a signed link.
+const BOOKING_ID = "demo"
 
-  if (mock === "slow") {
-    return <ConfirmationPage status="loading" onReload={onReload} />
-  }
-  if (mock === "load-fail" && !reloaded) {
-    return <ConfirmationPage status="error" onReload={onReload} />
+function ConfirmationRoute() {
+  const query = useBooking(BOOKING_ID)
+  const onReload = () => void query.refetch()
+
+  if (query.data) {
+    return (
+      <ConfirmationPage
+        status="ready"
+        booking={query.data}
+        onReload={onReload}
+      />
+    )
   }
   return (
     <ConfirmationPage
-      status="ready"
-      booking={bookingFixture}
+      status={query.isFetching ? "loading" : "error"}
       onReload={onReload}
     />
   )
 }
 
-function KpiRoutePlaceholder() {
-  useDocumentTitle("KPI")
+function KpiRoute() {
+  const t = useT()
+  useDocumentTitle(t("kpi.title"))
 
-  return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-[1.75rem]/9 font-semibold">KPI</h1>
-    </main>
-  )
+  return <KpiPage locale={useLocale()} />
 }
 
 function NotFoundPage() {

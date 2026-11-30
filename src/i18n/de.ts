@@ -4,8 +4,6 @@ export const de: Dictionary = {
   "store.name": "Demo Hörakustik",
   "store.branch": "Berlin Mitte",
   "language.label": "Sprache",
-  "language.en": "Englisch",
-  "language.de": "Deutsch",
 
   "confirmation.title": "Ihr Termin ist bestätigt.",
   "confirmation.loading": "Ihr Termin wird geladen",
@@ -55,12 +53,11 @@ export const de: Dictionary = {
     "Ihre letzte Änderung wurde nicht gespeichert. Ihr Termin ist weiterhin {range} Uhr.",
   "duration.retry": "Erneut versuchen",
 
-  "kpi.store": "Demo Hörakustik, Berlin Mitte",
   "kpi.internal": "Interne Ansicht für Mitarbeitende",
   "kpi.back": "Zurück zur Bestätigungsseite",
   "kpi.title": "Gewonnene Zeit durch die freiwilligen Fragen",
   "kpi.intro":
-    "Wie oft Fragen beantwortet werden, wie viele Termine kürzer werden und wie viele zurückgestellt werden. Die Zahlen stammen nur aus diesem Browser.",
+    "Wie oft Fragen beantwortet werden, wie viele Termine kürzer werden und wie viele wieder auf 60 Minuten geändert werden. Die Zahlen stammen nur aus diesem Browser.",
   "kpi.period": "Zeitraum: {range}",
   "kpi.noData": "Noch keine Daten",
   "kpi.seed": "Demodaten erzeugen",
@@ -80,9 +77,9 @@ export const de: Dictionary = {
   "kpi.metrics.heading": "Ergebnisse",
   "kpi.minutes.label": "Gewonnene Arbeitsminuten",
   "kpi.minutes.definition.one":
-    "{count} Termin weiterhin bei 30 Minuten, {minutes} Minuten gewonnen. Zurückgestellte Termine bringen keine Zeit.",
+    "{count} Termin weiterhin bei 30 Minuten, {minutes} Minuten gewonnen. Termine, die wieder auf 60 Minuten geändert wurden, bringen keine Zeit.",
   "kpi.minutes.definition.other":
-    "{count} Termine weiterhin bei 30 Minuten, je {minutes} Minuten gewonnen. Zurückgestellte Termine bringen keine Zeit.",
+    "{count} Termine weiterhin bei 30 Minuten, je {minutes} Minuten gewonnen. Termine, die wieder auf 60 Minuten geändert wurden, bringen keine Zeit.",
   "kpi.answer.label": "Antwortquote",
   "kpi.answer.definition.one":
     "{count} von {total} Bestätigung mit mindestens einer Antwort.",
@@ -90,14 +87,14 @@ export const de: Dictionary = {
     "{count} von {total} Bestätigungen mit mindestens einer Antwort.",
   "kpi.shortened.label": "Mindestens einmal verkürzt",
   "kpi.shortened.definition.one":
-    "{count} von {total} Bestätigung auf 30 Minuten verkürzt, auch wenn später zurückgestellt.",
+    "{count} von {total} Bestätigung auf 30 Minuten verkürzt, auch wenn später wieder auf 60 geändert.",
   "kpi.shortened.definition.other":
-    "{count} von {total} Bestätigungen auf 30 Minuten verkürzt, auch wenn später zurückgestellt.",
-  "kpi.revert.label": "Rückstellquote",
+    "{count} von {total} Bestätigungen auf 30 Minuten verkürzt, auch wenn später wieder auf 60 geändert.",
+  "kpi.revert.label": "Rückgängig gemacht",
   "kpi.revert.definition.one":
-    "{count} von {total} verkürzten Termin mindestens einmal auf 60 Minuten zurückgestellt.",
+    "{count} von {total} verkürzten Termin mindestens einmal wieder auf 60 Minuten geändert.",
   "kpi.revert.definition.other":
-    "{count} von {total} verkürzten Terminen mindestens einmal auf 60 Minuten zurückgestellt.",
+    "{count} von {total} verkürzten Terminen mindestens einmal wieder auf 60 Minuten geändert.",
   "kpi.revert.none": "Noch kein Termin wurde verkürzt.",
   "kpi.revert.causes":
     "Letzter Grund: {keep60}-mal 60 Minuten behalten, {answerChanged}-mal eine Antwort geändert.",

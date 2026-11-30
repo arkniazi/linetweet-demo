@@ -154,7 +154,9 @@ describe("reset", () => {
     expect(button("Keep data")).toHaveFocus()
 
     await cancel()
-    expect(screen.queryByRole("group")).toBeNull()
+    expect(
+      screen.queryByRole("group", { name: "Delete all data in this browser?" })
+    ).toBeNull()
     expect(kpis().confirmations).toBe(200)
     expect(button("Reset")).toHaveFocus()
   })

@@ -1,6 +1,7 @@
 import { ArrowLeft, Info, LockKeyhole } from "lucide-react"
 import { useMemo } from "react"
 
+import { StoreHeader } from "@/features/booking/confirmation/StoreHeader"
 import { useAnalyticsStore } from "@/features/analytics/store"
 import { computeKpis } from "@/features/kpi/computeKpis"
 import { createFormat } from "@/features/kpi/format"
@@ -23,15 +24,11 @@ export function KpiPage({ locale, confirmationHref = "/" }: KpiPageProps) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-12">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-3">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-semibold">
-            {translate(locale, "kpi.store")}
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-md border px-2 py-1">
-            <LockKeyhole aria-hidden="true" className="size-4 shrink-0" />
-            {translate(locale, "kpi.internal")}
-          </span>
+      <StoreHeader />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b pb-3">
+        <p className="inline-flex items-center gap-2 rounded-md border px-2 py-1">
+          <LockKeyhole aria-hidden="true" className="size-4 shrink-0" />
+          {translate(locale, "kpi.internal")}
         </p>
         <a
           href={confirmationHref}
@@ -40,7 +37,7 @@ export function KpiPage({ locale, confirmationHref = "/" }: KpiPageProps) {
           <ArrowLeft aria-hidden="true" className="size-5 shrink-0" />
           {translate(locale, "kpi.back")}
         </a>
-      </header>
+      </div>
 
       <main className="pt-8">
         <h1 className="text-[1.75rem] leading-9 font-semibold">

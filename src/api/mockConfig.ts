@@ -42,7 +42,7 @@ export function parseMockMode(search: string): Partial<MockConfig> {
     case "load-fail":
       return { failureRate: 1, failOn: ["GET"] }
     case "slow":
-      return { failureRate: 0, minLatencyMs: 3000, maxLatencyMs: 5000 }
+      return { failureRate: 0, minLatencyMs: 6000, maxLatencyMs: 8000 }
     default:
       return {}
   }

@@ -37,7 +37,10 @@ function updateQueryParam(locale: Locale) {
 
 export function readInitialLocale(): Locale {
   const fromQuery = new URLSearchParams(window.location.search).get(QUERY_PARAM)
-  return asLocale(fromQuery) ?? readStored() ?? DEFAULT_LOCALE
+  const linked = asLocale(fromQuery)
+  // Remembered, because in-app links drop the query.
+  if (linked) writeStored(linked)
+  return linked ?? readStored() ?? DEFAULT_LOCALE
 }
 
 interface LocaleState {

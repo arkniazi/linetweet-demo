@@ -2,8 +2,6 @@ export const en = {
   "store.name": "Demo Hörakustik",
   "store.branch": "Berlin Mitte",
   "language.label": "Language",
-  "language.en": "English",
-  "language.de": "German",
 
   "confirmation.title": "Your appointment is confirmed.",
   "confirmation.loading": "Loading your appointment",
@@ -53,7 +51,6 @@ export const en = {
     "Your last change was not saved. Your appointment is still {range}.",
   "duration.retry": "Try again",
 
-  "kpi.store": "Demo Hörakustik, Berlin Mitte",
   "kpi.internal": "Internal staff view",
   "kpi.back": "Back to the confirmation page",
   "kpi.title": "Time freed by the optional questions",

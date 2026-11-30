@@ -33,7 +33,7 @@ test.each([
   ["?mock=ok", { failureRate: 0 }],
   ["?lang=de&mock=fail", { failureRate: 1, failOn: ["PATCH"] }],
   ["?mock=load-fail", { failureRate: 1, failOn: ["GET"] }],
-  ["?mock=slow", { failureRate: 0, minLatencyMs: 3000, maxLatencyMs: 5000 }],
+  ["?mock=slow", { failureRate: 0, minLatencyMs: 6000, maxLatencyMs: 8000 }],
   ["", {}],
   ["?mock=nonsense", {}],
 ])("parses %j", (search, expected) => {

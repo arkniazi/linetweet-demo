@@ -20,7 +20,7 @@
   "routes": [
     {
       "name": "confirmation-en",
-      "path": "/?lang=en",
+      "path": "/?lang=en&mock=ok",
       "lang": "en",
       "waitFor": "dl time",
       "text": ["Your appointment is confirmed."]
@@ -50,7 +50,7 @@
     },
     {
       "name": "confirmation-de",
-      "path": "/?lang=de",
+      "path": "/?lang=de&mock=ok",
       "lang": "de",
       "waitFor": "dl time",
       "text": ["Ihr Termin ist bestätigt."]
@@ -79,16 +79,50 @@
       "text": ["Seite nicht gefunden"]
     },
     {
-      "name": "kpi-en",
+      "name": "kpi-empty-en",
       "path": "/kpi?lang=en",
       "lang": "en",
-      "waitFor": "h1"
+      "waitFor": "h1",
+      "text": ["Internal staff view"]
     },
     {
-      "name": "kpi-de",
+      "name": "kpi-seeded-en",
+      "path": "/kpi?lang=en",
+      "lang": "en",
+      "waitFor": "h1",
+      "text": ["Internal staff view", "1,530"],
+      "click": ["text=Seed demo data"]
+    },
+    {
+      "name": "kpi-reset-en",
+      "path": "/kpi?lang=en",
+      "lang": "en",
+      "waitFor": "h1",
+      "text": ["Internal staff view"],
+      "click": ["text=Seed demo data", "button[aria-expanded]"]
+    },
+    {
+      "name": "kpi-empty-de",
       "path": "/kpi?lang=de",
       "lang": "de",
-      "waitFor": "h1"
+      "waitFor": "h1",
+      "text": ["Interne Ansicht für Mitarbeitende"]
+    },
+    {
+      "name": "kpi-seeded-de",
+      "path": "/kpi?lang=de",
+      "lang": "de",
+      "waitFor": "h1",
+      "text": ["Interne Ansicht für Mitarbeitende", "1.530"],
+      "click": ["text=Demodaten erzeugen"]
+    },
+    {
+      "name": "kpi-reset-de",
+      "path": "/kpi?lang=de",
+      "lang": "de",
+      "waitFor": "h1",
+      "text": ["Interne Ansicht für Mitarbeitende"],
+      "click": ["text=Demodaten erzeugen", "button[aria-expanded]"]
     }
   ]
 }
