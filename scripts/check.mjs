@@ -297,6 +297,7 @@ async function checkRoute(route) {
       const { list, stdout, stderr, code } = await detect(route.path, vp)
       if (!list) { fail("impeccable", `${route.name} @${vp.width}`, `detector gave no JSON (exit ${code}): ${(stderr || stdout).slice(0, 200)}`); continue }
       for (const f of list) {
+        if ((route.allow || []).some((a) => a.rule === f.antipattern && a.reason)) continue // documented exception, see routes.json
         const msg = `${f.antipattern}: ${f.name}. ${(f.snippet || "").split(".").filter((c) => !c.includes(":") && !c.includes("[")).slice(0, 4).join(".")} ${f.description ? "| " + f.description.slice(0, 120) : ""}`
         ;(f.severity === "info" || f.severity === "advisory" ? warn : fail)("impeccable", `${route.name} @${vp.width}`, msg)
       }
