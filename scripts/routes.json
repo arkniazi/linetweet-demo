@@ -1,21 +1,93 @@
 {
   "themes": ["light"],
   "viewports": [
-    { "name": "phone", "width": 390, "height": 844 },
-    { "name": "tablet", "width": 768, "height": 1024 },
-    { "name": "desktop", "width": 1280, "height": 800 }
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "tablet",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
   ],
   "routes": [
     {
-      "name": "stub",
-      "path": "/",
-      "waitFor": "h1",
-      "text": ["Demo Hörakustik"]
+      "name": "confirmation-en",
+      "path": "/?lang=en",
+      "lang": "en",
+      "waitFor": "dl time",
+      "text": ["Your appointment is confirmed."]
     },
     {
-      "name": "spa-fallback",
-      "path": "/kpi",
-      "viewports": ["phone"],
+      "name": "confirmation-loading-en",
+      "path": "/?lang=en&mock=slow",
+      "lang": "en",
+      "waitFor": "[aria-busy=true]",
+      "text": ["Your appointment"],
+      "absent": ["confirmed"]
+    },
+    {
+      "name": "confirmation-error-en",
+      "path": "/?lang=en&mock=load-fail",
+      "lang": "en",
+      "waitFor": "[role=alert]",
+      "text": ["Your appointment", "Load again"],
+      "absent": ["confirmed"]
+    },
+    {
+      "name": "not-found-en",
+      "path": "/nope?lang=en",
+      "lang": "en",
+      "waitFor": "h1",
+      "text": ["Page not found"]
+    },
+    {
+      "name": "confirmation-de",
+      "path": "/?lang=de",
+      "lang": "de",
+      "waitFor": "dl time",
+      "text": ["Ihr Termin ist bestätigt."]
+    },
+    {
+      "name": "confirmation-loading-de",
+      "path": "/?lang=de&mock=slow",
+      "lang": "de",
+      "waitFor": "[aria-busy=true]",
+      "text": ["Ihr Termin"],
+      "absent": ["bestätigt"]
+    },
+    {
+      "name": "confirmation-error-de",
+      "path": "/?lang=de&mock=load-fail",
+      "lang": "de",
+      "waitFor": "[role=alert]",
+      "text": ["Ihr Termin", "Erneut laden"],
+      "absent": ["bestätigt"]
+    },
+    {
+      "name": "not-found-de",
+      "path": "/nope?lang=de",
+      "lang": "de",
+      "waitFor": "h1",
+      "text": ["Seite nicht gefunden"]
+    },
+    {
+      "name": "kpi-en",
+      "path": "/kpi?lang=en",
+      "lang": "en",
+      "waitFor": "h1"
+    },
+    {
+      "name": "kpi-de",
+      "path": "/kpi?lang=de",
+      "lang": "de",
       "waitFor": "h1"
     }
   ]
