@@ -31,3 +31,4 @@ coverage
 # design check loop output and personal Claude Code settings
 .loop/
 .claude/settings.local.json
+.claude/worktrees/
