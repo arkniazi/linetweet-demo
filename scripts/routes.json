@@ -123,6 +123,70 @@
       "waitFor": "h1",
       "text": ["Interne Ansicht für Mitarbeitende"],
       "click": ["text=Demodaten erzeugen", "button[aria-expanded]"]
+    },
+    {
+      "name": "shortened-en",
+      "path": "/?lang=en&mock=ok",
+      "lang": "en",
+      "waitFor": "dl time",
+      "click": ["text=Quick hearing check"],
+      "text": ["Good news: your appointment now takes 30 minutes"]
+    },
+    {
+      "name": "kept60-en",
+      "path": "/?lang=en&mock=ok",
+      "lang": "en",
+      "waitFor": "dl time",
+      "click": ["text=Quick hearing check", "text=Keep 60 minutes"],
+      "text": ["Your appointment stays at 60 minutes"]
+    },
+    {
+      "name": "back-to-60-en",
+      "path": "/?lang=en&mock=ok",
+      "lang": "en",
+      "waitFor": "dl time",
+      "click": ["text=Quick hearing check", "text=Full hearing test"],
+      "text": ["Your appointment is back to 60 minutes"]
+    },
+    {
+      "name": "save-error-en",
+      "path": "/?lang=en&mock=fail",
+      "lang": "en",
+      "waitFor": "dl time",
+      "click": ["text=Quick hearing check", "text=was not saved"],
+      "text": ["was not saved"]
+    },
+    {
+      "name": "shortened-de",
+      "path": "/?lang=de&mock=ok",
+      "lang": "de",
+      "waitFor": "dl time",
+      "click": ["text=Kurzer Hörcheck"],
+      "text": ["Gute Nachricht: Ihr Termin dauert jetzt 30 Minuten"]
+    },
+    {
+      "name": "kept60-de",
+      "path": "/?lang=de&mock=ok",
+      "lang": "de",
+      "waitFor": "dl time",
+      "click": ["text=Kurzer Hörcheck", "text=60 Minuten behalten"],
+      "text": ["Ihr Termin bleibt bei 60 Minuten"]
+    },
+    {
+      "name": "back-to-60-de",
+      "path": "/?lang=de&mock=ok",
+      "lang": "de",
+      "waitFor": "dl time",
+      "click": ["text=Kurzer Hörcheck", "text=Vollständiger Hörtest"],
+      "text": ["Ihr Termin dauert wieder 60 Minuten"]
+    },
+    {
+      "name": "save-error-de",
+      "path": "/?lang=de&mock=fail",
+      "lang": "de",
+      "waitFor": "dl time",
+      "click": ["text=Kurzer Hörcheck", "text=wurde nicht gespeichert"],
+      "text": ["wurde nicht gespeichert"]
     }
   ]
 }
