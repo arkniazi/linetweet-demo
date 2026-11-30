@@ -33,6 +33,7 @@ export const de: Dictionary = {
   "questions.privacy":
     "Wir nutzen Ihre Antworten nur zur Vorbereitung Ihres Termins. Änderungen werden automatisch gespeichert.",
   "questions.clear": "Antwort löschen",
+  "questions.clearShort": "Löschen",
   "questions.wearsHearingAids": "Tragen Sie bereits Hörgeräte?",
   "questions.wearsHearingAids.yes": "Ja",
   "questions.wearsHearingAids.no": "Nein",

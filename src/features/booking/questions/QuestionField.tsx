@@ -27,7 +27,25 @@ export function QuestionField({
   const groupRef = useRef<HTMLDivElement>(null)
 
   return (
-    <div ref={groupRef}>
+    <div ref={groupRef} className="relative">
+      {/* Beside the question, in space the legend leaves free, so nothing shifts when it appears. */}
+      {value !== null && (
+        <Button
+          variant="ghost"
+          aria-label={translate(locale, "questions.clear")}
+          aria-describedby={legendId}
+          onClick={() => {
+            // This button is about to go, so focus moves to the question.
+            groupRef.current
+              ?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')
+              ?.focus()
+            onChange(null)
+          }}
+          className="absolute -top-2.5 right-0 z-1 px-3 text-sm font-normal text-text-2 underline underline-offset-4"
+        >
+          {translate(locale, "questions.clearShort")}
+        </Button>
+      )}
       {/* One element is both fieldset and radiogroup, so the legend is read once. */}
       <RadioGroup
         render={<fieldset />}
@@ -37,7 +55,10 @@ export function QuestionField({
         onValueChange={(next: Value) => onChange(next)}
         className="min-w-0 gap-1"
       >
-        <legend id={legendId} className="mb-2 font-semibold text-pretty">
+        <legend
+          id={legendId}
+          className="mb-2 max-w-[calc(100%-5rem)] font-semibold text-pretty"
+        >
           {translate(locale, question.legend)}
         </legend>
         {question.options.map((option) => (
@@ -50,25 +71,6 @@ export function QuestionField({
           </Label>
         ))}
       </RadioGroup>
-      {/* Always this high: it is also the gap to the next question, so nothing shifts. */}
-      <div className="min-h-13 pb-2">
-        {value !== null && (
-          <Button
-            variant="ghost"
-            aria-describedby={legendId}
-            onClick={() => {
-              // This button is about to go, so focus moves to the question.
-              groupRef.current
-                ?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')
-                ?.focus()
-              onChange(null)
-            }}
-            className="px-3 text-sm font-normal text-text-2 underline underline-offset-4"
-          >
-            {translate(locale, "questions.clear")}
-          </Button>
-        )}
-      </div>
     </div>
   )
 }

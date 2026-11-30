@@ -79,7 +79,7 @@ export function QuestionsCard({
         {translate(locale, "questions.privacy")}
       </p>
 
-      <div className="mt-6">
+      <div className="mt-6 grid gap-8 pb-4">
         {QUESTIONS.map((question) => (
           <Controller
             key={question.id}

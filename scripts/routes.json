@@ -187,6 +187,30 @@
       "waitFor": "dl time",
       "click": ["text=Kurzer Hörcheck", "text=wurde nicht gespeichert"],
       "text": ["wurde nicht gespeichert"]
+    },
+    {
+      "name": "all-answered-en",
+      "path": "/?lang=en&mock=ok",
+      "lang": "en",
+      "waitFor": "dl time",
+      "click": [
+        "text=\"Yes\" >> nth=0",
+        "text=\"Yes\" >> nth=1",
+        "text=\"Full hearing test\""
+      ],
+      "text": ["Your appointment is back to 60 minutes"]
+    },
+    {
+      "name": "all-answered-de",
+      "path": "/?lang=de&mock=ok",
+      "lang": "de",
+      "waitFor": "dl time",
+      "click": [
+        "text=\"Ja\" >> nth=0",
+        "text=\"Ja\" >> nth=1",
+        "text=\"Vollständiger Hörtest\""
+      ],
+      "text": ["Ihr Termin dauert wieder 60 Minuten"]
     }
   ]
 }

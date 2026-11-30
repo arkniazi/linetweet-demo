@@ -31,6 +31,7 @@ export const en = {
   "questions.privacy":
     "We use your answers only to prepare your appointment. Changes save automatically.",
   "questions.clear": "Clear answer",
+  "questions.clearShort": "Clear",
   "questions.wearsHearingAids": "Do you already wear hearing aids?",
   "questions.wearsHearingAids.yes": "Yes",
   "questions.wearsHearingAids.no": "No",

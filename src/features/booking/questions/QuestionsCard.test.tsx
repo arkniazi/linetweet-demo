@@ -145,7 +145,6 @@ describe("answering", () => {
     await user.keyboard(" ")
     expect(option(WEARS, "Yes")).toBeChecked()
 
-    await user.tab() // Clear answer
     await user.tab()
     expect(option(TESTED, "Yes")).toHaveFocus()
     await user.keyboard("{ArrowDown}")
