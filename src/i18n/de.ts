@@ -25,6 +25,11 @@ export const de: Dictionary = {
   "summary.staff": "Bei",
   "summary.reference": "Buchungsnummer",
 
+  "notFound.title": "Seite nicht gefunden",
+  "notFound.body":
+    "Diese Seite gibt es nicht. Ihr Termin ist davon nicht betroffen.",
+  "notFound.home": "Zu Ihrem Termin",
+
   "questions.heading": "Helfen Sie uns bei der Vorbereitung",
   "questions.intro": "Freiwillig, dauert etwa 20 Sekunden.",
   "questions.wearsHearingAids": "Tragen Sie bereits Hörgeräte?",

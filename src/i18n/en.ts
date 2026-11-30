@@ -23,6 +23,11 @@ export const en = {
   "summary.staff": "With",
   "summary.reference": "Booking reference",
 
+  "notFound.title": "Page not found",
+  "notFound.body":
+    "This page does not exist. Your appointment is not affected.",
+  "notFound.home": "Go to your appointment",
+
   "questions.heading": "Help us prepare",
   "questions.intro": "Optional, about 20 seconds.",
   "questions.wearsHearingAids": "Do you already wear hearing aids?",
