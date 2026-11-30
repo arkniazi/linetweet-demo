@@ -1,7 +1,7 @@
 import { calculateDuration } from "@/features/booking/calculateDuration"
 import type {
   Answers,
-  Booking,
+  BookingPatch,
   DurationMinutes,
 } from "@/features/booking/schemas"
 
@@ -19,17 +19,9 @@ export type DurationState = {
 export type DurationAction =
   | { type: "answersChanged"; answers: Answers }
   | { type: "keep60" }
-  | { type: "hydrated"; booking: Pick<Booking, "answers" | "durationMinutes"> }
-
-/** Optimistic: report these only once the save has succeeded. */
-export type DurationEvent =
-  | { type: "switchedTo30" }
-  | { type: "revertedTo60"; cause: "keep60" | "answerChanged" }
-
-export type DurationTransition = {
-  state: DurationState
-  events: readonly DurationEvent[]
-}
+  /** A failed change is sent again as a whole: the answers, and whether 60 was kept. */
+  | { type: "reapplied"; patch: BookingPatch }
+  | { type: "hydrated"; booking: BookingPatch }
 
 export const initialDurationState: DurationState = {
   answers: {},
@@ -55,58 +47,43 @@ export function compactAnswers({
 export function nextDurationState(
   state: DurationState,
   action: DurationAction
-): DurationTransition {
+): DurationState {
   switch (action.type) {
     case "answersChanged":
       return changeAnswers(state, compactAnswers(action.answers))
     case "keep60":
       return keep60(state)
+    case "reapplied": {
+      const changed = changeAnswers(state, compactAnswers(action.patch.answers))
+      return action.patch.durationMinutes === 60 ? keep60(changed) : changed
+    }
     case "hydrated":
-      return withoutEvents(hydrate(state, action.booking))
+      return hydrate(state, action.booking)
     default:
       return assertNever(action)
   }
 }
 
-function changeAnswers(
-  state: DurationState,
-  answers: Answers
-): DurationTransition {
+function changeAnswers(state: DurationState, answers: Answers): DurationState {
   // Choosing the same answer again must not undo "Keep 60 minutes".
-  if (sameAnswers(state.answers, answers)) return withoutEvents(state)
+  if (sameAnswers(state.answers, answers)) return state
 
   const durationMinutes = calculateDuration(answers)
   const base = { answers, durationMinutes, keep60: false }
 
-  if (durationMinutes === 30) {
-    return {
-      state: { ...base, notice: "shortened" },
-      events: state.durationMinutes === 30 ? [] : [{ type: "switchedTo30" }],
-    }
-  }
-  if (state.durationMinutes === 30) {
-    return {
-      state: { ...base, notice: "backTo60" },
-      events: [{ type: "revertedTo60", cause: "answerChanged" }],
-    }
-  }
+  if (durationMinutes === 30) return { ...base, notice: "shortened" }
+  if (state.durationMinutes === 30) return { ...base, notice: "backTo60" }
   // Still 60: an older notice would describe a change that is no longer the latest one.
-  return withoutEvents({ ...base, notice: null })
+  return { ...base, notice: null }
 }
 
-function keep60(state: DurationState): DurationTransition {
-  if (state.durationMinutes === 60) return withoutEvents(state)
-  return {
-    state: { ...state, durationMinutes: 60, notice: "kept60", keep60: true },
-    events: [{ type: "revertedTo60", cause: "keep60" }],
-  }
+function keep60(state: DurationState): DurationState {
+  if (state.durationMinutes === 60) return state
+  return { ...state, durationMinutes: 60, notice: "kept60", keep60: true }
 }
 
 /** Takes the saved booking as the truth, even where it disagrees with today's rule. */
-function hydrate(
-  state: DurationState,
-  booking: Pick<Booking, "answers" | "durationMinutes">
-): DurationState {
+function hydrate(state: DurationState, booking: BookingPatch): DurationState {
   const answers = compactAnswers(booking.answers)
   const { durationMinutes } = booking
 
@@ -129,10 +106,6 @@ function hydrate(
     notice: kept ? "kept60" : null,
     keep60: kept,
   }
-}
-
-function withoutEvents(state: DurationState): DurationTransition {
-  return { state, events: [] }
 }
 
 function sameAnswers(a: Answers, b: Answers): boolean {

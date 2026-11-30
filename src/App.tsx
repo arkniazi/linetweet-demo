@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { ConfirmationPage } from "@/features/booking/confirmation/ConfirmationPage"
+import { BookingQuestions } from "@/features/booking/questions/BookingQuestions"
 import { StoreHeader } from "@/features/booking/confirmation/StoreHeader"
 import { useBooking } from "@/features/booking/useBooking"
 import { useDocumentTitle } from "@/features/locale/useDocumentTitle"
@@ -45,11 +46,9 @@ function ConfirmationRoute() {
 
   if (query.data) {
     return (
-      <ConfirmationPage
-        status="ready"
-        booking={query.data}
-        onReload={onReload}
-      />
+      <ConfirmationPage status="ready" booking={query.data} onReload={onReload}>
+        <BookingQuestions booking={query.data} />
+      </ConfirmationPage>
     )
   }
   return (

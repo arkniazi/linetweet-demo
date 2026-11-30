@@ -32,9 +32,9 @@ const hydrate = (answers: Answers, durationMinutes: DurationMinutes) =>
     booking: { answers, durationMinutes },
   })
 
-const shortened = answer(initialDurationState, QUICK).state
-const kept = keep(shortened).state
-const backTo60 = answer(shortened, FULL).state
+const shortened = answer(initialDurationState, QUICK)
+const kept = keep(shortened)
+const backTo60 = answer(shortened, FULL)
 
 describe("changing answers", () => {
   test.each([
@@ -42,32 +42,25 @@ describe("changing answers", () => {
     ["recently tested wearer", WEARER],
   ])("%s switches to 30 at once", (_name, answers) => {
     expect(answer(initialDurationState, answers)).toEqual({
-      state: {
-        answers,
-        durationMinutes: 30,
-        notice: "shortened",
-        keep60: false,
-      },
-      events: [{ type: "switchedTo30" }],
+      answers,
+      durationMinutes: 30,
+      notice: "shortened",
+      keep60: false,
     })
   })
 
   test("a non-qualifying answer stays at 60 and says nothing", () => {
     expect(answer(initialDurationState, FULL)).toEqual({
-      state: {
-        answers: FULL,
-        durationMinutes: 60,
-        notice: null,
-        keep60: false,
-      },
-      events: [],
+      answers: FULL,
+      durationMinutes: 60,
+      notice: null,
+      keep60: false,
     })
   })
 
-  test("moving between qualifying answers stays at 30 without a new event", () => {
-    const { state, events } = answer(shortened, WEARER)
+  test("moving between qualifying answers stays at 30", () => {
+    const state = answer(shortened, WEARER)
     expect(state).toMatchObject({ durationMinutes: 30, notice: "shortened" })
-    expect(events).toEqual([])
   })
 
   test.each<[string, Answers, Answers]>([
@@ -76,28 +69,23 @@ describe("changing answers", () => {
     ["cleared with an undefined key", QUICK, { need: undefined }],
     ["overruled by asking for the full test", WEARER, { ...WEARER, ...FULL }],
   ])("a qualifying answer that is %s goes back to 60", (_name, from, to) => {
-    const before = answer(initialDurationState, from).state
+    const before = answer(initialDurationState, from)
     expect(answer(before, to)).toEqual({
-      state: {
-        answers: compactAnswers(to),
-        durationMinutes: 60,
-        notice: "backTo60",
-        keep60: false,
-      },
-      events: [{ type: "revertedTo60", cause: "answerChanged" }],
+      answers: compactAnswers(to),
+      durationMinutes: 60,
+      notice: "backTo60",
+      keep60: false,
     })
   })
 
   test("the backTo60 notice goes away with the next change that stays at 60", () => {
-    const { state, events } = answer(backTo60, { need: "notSure" })
+    const state = answer(backTo60, { need: "notSure" })
     expect(state).toMatchObject({ durationMinutes: 60, notice: null })
-    expect(events).toEqual([])
   })
 
   test("qualifying again after backTo60 switches to 30 again", () => {
-    const { state, events } = answer(backTo60, QUICK)
+    const state = answer(backTo60, QUICK)
     expect(state).toEqual(shortened)
-    expect(events).toEqual([{ type: "switchedTo30" }])
   })
 
   test.each([
@@ -107,22 +95,17 @@ describe("changing answers", () => {
     ["backTo60", backTo60],
   ])("the same answers again change nothing when %s", (_name, state) => {
     const same = { wearsHearingAids: undefined, ...state.answers }
-    const result = answer(state, same)
-    expect(result.state).toBe(state)
-    expect(result.events).toEqual([])
+    expect(answer(state, same)).toBe(state)
   })
 })
 
 describe("keep 60", () => {
   test("goes back to 60 and remembers the choice", () => {
     expect(keep(shortened)).toEqual({
-      state: {
-        answers: QUICK,
-        durationMinutes: 60,
-        notice: "kept60",
-        keep60: true,
-      },
-      events: [{ type: "revertedTo60", cause: "keep60" }],
+      answers: QUICK,
+      durationMinutes: 60,
+      notice: "kept60",
+      keep60: true,
     })
   })
 
@@ -131,29 +114,54 @@ describe("keep 60", () => {
     ["kept60", kept],
     ["backTo60", backTo60],
   ])("does nothing when already at 60 (%s)", (_name, state) => {
-    const result = keep(state)
-    expect(result.state).toBe(state)
-    expect(result.events).toEqual([])
+    expect(keep(state)).toBe(state)
   })
 
   test("a real change to other qualifying answers is evaluated again", () => {
-    const { state, events } = answer(kept, WEARER)
+    const state = answer(kept, WEARER)
     expect(state).toMatchObject({
       durationMinutes: 30,
       notice: "shortened",
       keep60: false,
     })
-    expect(events).toEqual([{ type: "switchedTo30" }])
   })
 
-  test("a change to non-qualifying answers forgets the choice and is not a revert", () => {
-    const { state, events } = answer(kept, FULL)
+  test("a change to non-qualifying answers forgets the choice ", () => {
+    const state = answer(kept, FULL)
     expect(state).toMatchObject({
       durationMinutes: 60,
       notice: null,
       keep60: false,
     })
-    expect(events).toEqual([])
+  })
+})
+
+describe("reapplying a failed change", () => {
+  const reapply = (answers: Answers, durationMinutes: DurationMinutes) =>
+    nextDurationState(initialDurationState, {
+      type: "reapplied",
+      patch: { answers, durationMinutes },
+    })
+
+  test("a switch to 30", () => {
+    expect(reapply(QUICK, 30)).toEqual(shortened)
+  })
+
+  test("keep 60, when the answers behind it were lost too", () => {
+    expect(reapply(QUICK, 60)).toEqual(kept)
+  })
+
+  test("a non-qualifying answer", () => {
+    expect(reapply(FULL, 60)).toMatchObject({ answers: FULL, notice: null })
+  })
+
+  test("back to 60 says so again", () => {
+    expect(
+      nextDurationState(shortened, {
+        type: "reapplied",
+        patch: { answers: FULL, durationMinutes: 60 },
+      })
+    ).toEqual(backTo60)
   })
 })
 
@@ -171,23 +179,22 @@ describe("hydrating from a saved booking", () => {
     // Possible when the rule changes after a booking was saved.
     ["30 that no longer qualifies", FULL, 30, { notice: "shortened" }],
   ])("%s", (_name, answers, durationMinutes, expected) => {
-    const { state, events } = hydrate(answers, durationMinutes)
+    const state = hydrate(answers, durationMinutes)
     expect(state).toMatchObject({ answers, durationMinutes, ...expected })
-    expect(events).toEqual([])
   })
 
   test("a kept 60 survives a reload and the same answer again", () => {
-    const reloaded = hydrate(kept.answers, kept.durationMinutes).state
+    const reloaded = hydrate(kept.answers, kept.durationMinutes)
     expect(reloaded).toEqual(kept)
-    expect(answer(reloaded, QUICK).state).toBe(reloaded)
+    expect(answer(reloaded, QUICK)).toBe(reloaded)
   })
 
   test("undo works after a reload at 30", () => {
-    expect(keep(hydrate(QUICK, 30).state).state).toEqual(kept)
+    expect(keep(hydrate(QUICK, 30))).toEqual(kept)
   })
 
   test("refetching the same booking keeps the notice on screen", () => {
-    const { state } = nextDurationState(backTo60, {
+    const state = nextDurationState(backTo60, {
       type: "hydrated",
       booking: { answers: FULL, durationMinutes: 60 },
     })
@@ -195,7 +202,7 @@ describe("hydrating from a saved booking", () => {
   })
 
   test("a booking that differs replaces the optimistic state", () => {
-    const { state } = nextDurationState(shortened, {
+    const state = nextDurationState(shortened, {
       type: "hydrated",
       booking: { answers: {}, durationMinutes: 60 },
     })
@@ -206,15 +213,13 @@ describe("hydrating from a saved booking", () => {
 describe("every pair of answers", () => {
   test.each(["as calculated", "after keep 60"])("%s", (start) => {
     for (const from of ALL_ANSWERS) {
-      const calculated = hydrate(from, calculateDuration(from)).state
-      const before =
-        start === "after keep 60" ? keep(calculated).state : calculated
+      const calculated = hydrate(from, calculateDuration(from))
+      const before = start === "after keep 60" ? keep(calculated) : calculated
 
       for (const to of ALL_ANSWERS) {
-        const { state, events } = answer(before, to)
+        const state = answer(before, to)
         if (from === to) {
           expect(state).toBe(before)
-          expect(events).toEqual([])
           continue
         }
         expect(state.keep60).toBe(false)
@@ -222,9 +227,6 @@ describe("every pair of answers", () => {
         expect(state.notice === "shortened").toBe(state.durationMinutes === 30)
         expect(state.notice === "backTo60").toBe(
           before.durationMinutes === 30 && state.durationMinutes === 60
-        )
-        expect(events).toHaveLength(
-          before.durationMinutes === state.durationMinutes ? 0 : 1
         )
       }
     }

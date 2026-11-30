@@ -119,7 +119,7 @@ describe("useUpdateBooking", () => {
     expect(shown.slice(shown.indexOf("quick"))).toEqual(["quick"])
   })
 
-  test("rolls back a failure and resends it only on request", async () => {
+  test("rolls back a failure and is sent again only on request", async () => {
     const { result, cached } = await renderLoadedBooking()
     script("PATCH", "fail", "ok")
     act(() => result.current.update.mutate(quick))
@@ -128,7 +128,10 @@ describe("useUpdateBooking", () => {
     expect(cached()).toMatchObject(unanswered)
     expect(cached()?.answers).toEqual({})
 
-    act(() => result.current.update.retry())
+    act(() => {
+      const { mutate, variables } = result.current.update
+      if (variables) mutate(variables)
+    })
     await waitFor(() => expect(result.current.update.isSuccess).toBe(true))
     expect(cached()).toMatchObject(quick)
     expect(await getBooking("demo")).toMatchObject(quick)
@@ -209,7 +212,10 @@ describe("useUpdateBooking", () => {
     })
     await waitFor(() => expect(result.current.update.isError).toBe(true))
 
-    act(() => result.current.update.retry())
+    act(() => {
+      const { mutate, variables } = result.current.update
+      if (variables) mutate(variables)
+    })
     await waitFor(() => expect(result.current.update.isSuccess).toBe(true))
     expect(await getBooking("demo")).toMatchObject(full)
   })

@@ -5,6 +5,8 @@ import type { Booking, BookingPatch } from "@/features/booking/schemas"
 
 export const bookingKey = (id: string) => ["booking", id] as const
 
+export const updateBookingKey = (id: string) => ["updateBooking", id] as const
+
 /** Last state confirmed by the server, kept while optimistic updates are on top of it. */
 const confirmedKey = (id: string) => ["confirmedBooking", id] as const
 
@@ -22,17 +24,16 @@ export function useBooking(id: string) {
  * cache therefore shows the newest update until the last one settles, and only then takes
  * the last confirmed state. Restoring a snapshot per update would undo newer updates.
  *
- * `retry` resends the latest update if it failed. A failure that was followed by a newer
- * update needs no retry, because every patch replaces the whole answer set. That history
- * is per hook call, so share one call per page.
+ * After a failure, `variables` holds the patch to send again. A failure that was followed by
+ * a newer update needs no retry, because every patch replaces the whole answer set.
  */
 export function useUpdateBooking(id: string) {
   const queryClient = useQueryClient()
-  const mutationKey = ["updateBooking", id]
+  const mutationKey = updateBookingKey(id)
   const isOnlyPendingUpdate = () =>
     queryClient.isMutating({ mutationKey }) === 1
 
-  const mutation = useMutation({
+  return useMutation({
     mutationKey,
     scope: { id: `booking-${id}` },
     mutationFn: (patch: BookingPatch) => updateBooking(id, patch),
@@ -62,12 +63,4 @@ export function useUpdateBooking(id: string) {
       }
     },
   })
-
-  const { mutate, isError, variables } = mutation
-  return {
-    ...mutation,
-    retry: () => {
-      if (isError) mutate(variables)
-    },
-  }
 }

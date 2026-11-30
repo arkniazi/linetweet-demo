@@ -38,7 +38,7 @@ function renderCard(props: Partial<QuestionsCardProps> = {}) {
 function ConnectedCard({ initial = {} }: { initial?: Partial<DurationState> }) {
   const [state, setState] = useState({ ...initialDurationState, ...initial })
   const dispatch = (action: DurationAction) =>
-    setState((previous) => nextDurationState(previous, action).state)
+    setState((previous) => nextDurationState(previous, action))
 
   return (
     <>
