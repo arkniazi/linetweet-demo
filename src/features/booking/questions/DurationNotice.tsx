@@ -5,7 +5,7 @@ import {
   LoaderCircle,
   type LucideIcon,
 } from "lucide-react"
-import { useLayoutEffect, useRef, useState, type Ref } from "react"
+import { useLayoutEffect, useRef, type Ref } from "react"
 
 import { Button } from "@/components/ui/button"
 import type { DurationNoticeKind } from "@/features/booking/questions/durationState"
@@ -21,6 +21,8 @@ export type DurationNoticeProps = {
   /** Already formatted, for example "10:00–10:30". */
   timeRange: string
   saveState: SaveState
+  /** Whether the customer has changed something since the page loaded. */
+  hasInteracted: boolean
   onKeep60: () => void
   onRetry: () => void
   ref?: Ref<HTMLDivElement>
@@ -67,6 +69,7 @@ export function DurationNotice({
   notice,
   timeRange,
   saveState,
+  hasInteracted,
   onKeep60,
   onRetry,
   ref,
@@ -75,15 +78,10 @@ export function DurationNotice({
   const kind = saveState === "error" ? "error" : notice
   const look = kind && LOOKS[kind]
 
-  // A message that was there on load neither animates nor floats.
-  const [firstKind] = useState(kind)
-  const [hasChanged, setHasChanged] = useState(false)
-  if (!hasChanged && kind !== firstKind) setHasChanged(true)
-
   const isSavingSlowly = useSteadyFlag(saveState === "saving")
   const showSaving = isSavingSlowly && saveState !== "error"
-  const isFloating = (hasChanged && kind !== null) || showSaving
-  const entrance = hasChanged && "animate-in duration-200 ease-out fade-in"
+  const isFloating = (hasInteracted && kind !== null) || showSaving
+  const entrance = hasInteracted && "animate-in duration-200 ease-out fade-in"
 
   // A focused button can disappear, by its own click or by a rollback. Focus then moves to
   // the group around the message, not to the message, which is already announced.

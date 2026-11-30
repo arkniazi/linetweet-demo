@@ -13,8 +13,8 @@ type QuestionFieldProps = {
   locale: Locale
   question: Question
   value: Value
-  /** `null` clears the answer. `option` is the row that was chosen. */
-  onChange: (value: Value, option: HTMLElement | null) => void
+  /** `null` clears the answer. */
+  onChange: (value: Value) => void
 }
 
 export function QuestionField({
@@ -34,14 +34,7 @@ export function QuestionField({
         aria-labelledby={legendId}
         name={question.id}
         value={value}
-        onValueChange={(next: Value, { event }) =>
-          onChange(
-            next,
-            event.target instanceof Element
-              ? event.target.closest("label")
-              : null
-          )
-        }
+        onValueChange={(next: Value) => onChange(next)}
         className="min-w-0 gap-1"
       >
         <legend id={legendId} className="mb-2 font-semibold text-pretty">
@@ -52,11 +45,7 @@ export function QuestionField({
             key={option.value}
             className="min-h-11 cursor-pointer gap-3 rounded-md px-3 py-2 font-normal ring-primary transition-colors duration-150 ease-out ring-inset hover:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-data-checked:bg-accent-tint has-data-checked:ring-1"
           >
-            {/* Scroll margin: keyboard focus stays clear of the floating notice. */}
-            <RadioGroupItem
-              value={option.value}
-              className="scroll-mb-48 outline-none"
-            />
+            <RadioGroupItem value={option.value} className="outline-none" />
             {translate(locale, option.label)}
           </Label>
         ))}
@@ -72,7 +61,7 @@ export function QuestionField({
               groupRef.current
                 ?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')
                 ?.focus()
-              onChange(null, null)
+              onChange(null)
             }}
             className="px-3 text-sm font-normal text-text-2 underline underline-offset-4"
           >

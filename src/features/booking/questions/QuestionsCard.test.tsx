@@ -65,6 +65,8 @@ const question = (name: string) => screen.getByRole("radiogroup", { name })
 const option = (name: string, label: string) =>
   within(question(name)).getByRole("radio", { name: label })
 const status = () => screen.getByRole("status")
+const floatingLayer = () =>
+  status().closest("[data-slot=duration-notice-content]")
 const button = (name: string) => screen.getByRole("button", { name })
 
 describe("structure", () => {
@@ -276,15 +278,21 @@ describe("duration notice", () => {
     expect(screen.getByRole("link", { name: "After the card" })).toHaveFocus()
   })
 
-  test("a message present on load neither animates nor floats", () => {
-    renderCard({ notice: "shortened" })
+  test("a message from the loaded booking neither animates nor floats", () => {
+    const { update } = renderCard()
+    update({ answers: { need: "quick" }, notice: "shortened" })
+    expect(status()).toHaveTextContent("Good news")
     expect(status().firstElementChild).not.toHaveClass("animate-in")
+    expect(floatingLayer()).not.toHaveClass("z-10")
   })
 
-  test("a message that arrives later does animate", () => {
-    const { update } = renderCard()
-    update({ notice: "shortened" })
-    expect(status().firstElementChild).toHaveClass("animate-in")
+  test("a message caused by the customer does both", async () => {
+    render(<ConnectedCard />)
+    await userEvent.click(option(NEED, "Quick hearing check"))
+    await waitFor(() =>
+      expect(status().firstElementChild).toHaveClass("animate-in")
+    )
+    expect(floatingLayer()).toHaveClass("z-10")
   })
 })
 

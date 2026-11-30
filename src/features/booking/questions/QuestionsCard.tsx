@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useEffect, useId, useRef } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
 import {
@@ -19,7 +19,10 @@ import {
 import type { Answers } from "@/features/booking/schemas"
 import { translate } from "@/i18n"
 
-export type QuestionsCardProps = Omit<DurationNoticeProps, "ref"> & {
+export type QuestionsCardProps = Omit<
+  DurationNoticeProps,
+  "ref" | "hasInteracted"
+> & {
   /** The source of truth: the form follows it, also when a failed save is rolled back. */
   answers: Answers
   /** Called for every change, including a cleared answer. */
@@ -48,21 +51,21 @@ export function QuestionsCard({
     reset(toFormValues(answers))
   }, [answers, saveState, reset])
 
-  // The notice floats at the end of the screen. If it covers the option just chosen,
-  // scroll by as much as it takes to show it.
+  // Only the customer's own change animates the notice and lets it float.
+  // A message that arrives with the loaded booking does neither.
+  const [hasInteracted, setHasInteracted] = useState(false)
+
+  const formRef = useRef<HTMLFormElement>(null)
   const noticeRef = useRef<HTMLDivElement>(null)
-  const chosenOption = useRef<HTMLElement | null>(null)
-  useEffect(() => {
-    if (!chosenOption.current || !noticeRef.current) return
-    const option = chosenOption.current.getBoundingClientRect()
-    const cover = noticeRef.current.getBoundingClientRect()
-    if (option.top < cover.bottom && option.bottom > cover.top) {
-      window.scrollBy({ top: option.bottom - cover.top + 8 })
-    }
-  }, [notice, saveState])
+  useEffect(
+    () => revealKeyboardFocus(formRef.current, noticeRef.current),
+    [notice, saveState]
+  )
 
   return (
     <form
+      ref={formRef}
+      onFocus={() => revealKeyboardFocus(formRef.current, noticeRef.current)}
       aria-labelledby={headingId}
       noValidate
       onSubmit={(event) => event.preventDefault()}
@@ -87,8 +90,8 @@ export function QuestionsCard({
                 locale={locale}
                 question={question}
                 value={field.value}
-                onChange={(value, option) => {
-                  chosenOption.current = option
+                onChange={(value) => {
+                  setHasInteracted(true)
                   field.onChange(value)
                   void handleSubmit((next) =>
                     onAnswerChange(next, question.id)
@@ -100,7 +103,38 @@ export function QuestionsCard({
         ))}
       </div>
 
-      <DurationNotice ref={noticeRef} {...noticeProps} />
+      <DurationNotice
+        {...noticeProps}
+        ref={noticeRef}
+        hasInteracted={hasInteracted}
+        onKeep60={() => {
+          setHasInteracted(true)
+          noticeProps.onKeep60()
+        }}
+        onRetry={() => {
+          setHasInteracted(true)
+          noticeProps.onRetry()
+        }}
+      />
     </form>
   )
+}
+
+/**
+ * The floating notice must not hide the option that has keyboard focus (WCAG 2.4.11).
+ * After a tap nothing scrolls: an option must not move under the finger.
+ */
+function revealKeyboardFocus(
+  form: HTMLElement | null,
+  notice: HTMLElement | null
+) {
+  const focused = document.activeElement
+  if (!form || !notice || !focused?.matches(":focus-visible")) return
+  if (!form.contains(focused) || notice.contains(focused)) return
+
+  const target = (focused.closest("label") ?? focused).getBoundingClientRect()
+  const cover = notice.getBoundingClientRect()
+  if (target.top < cover.bottom && target.bottom > cover.top) {
+    window.scrollBy({ top: target.bottom - cover.top + 8 })
+  }
 }
