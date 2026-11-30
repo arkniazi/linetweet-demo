@@ -6,7 +6,7 @@ export const questionIdSchema = answersSchema.keyof()
 export type QuestionId = z.infer<typeof questionIdSchema>
 
 const base = {
-  /** One per page load of a confirmation. Not linked to a customer or booking. */
+  /** One per browser tab, kept across reloads. Not linked to a customer or booking. */
   sessionId: z.string().min(1),
   /** Milliseconds since the epoch. */
   timestamp: z.int().nonnegative(),

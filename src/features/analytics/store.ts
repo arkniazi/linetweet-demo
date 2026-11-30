@@ -44,18 +44,36 @@ window.addEventListener("storage", (event) => {
   }
 })
 
-let currentSessionId: string | undefined
+const SESSION_KEY = "hearing-test-demo:session"
+
+/** Fallback for a blocked sessionStorage: the session then ends with the page load. */
+let memorySessionId: string | undefined
+
+function readSessionId(): string | undefined {
+  try {
+    return sessionStorage.getItem(SESSION_KEY) ?? memorySessionId
+  } catch {
+    return memorySessionId
+  }
+}
 
 /**
- * Starts a new confirmation session and returns its id. A page load gets one by itself
- * on the first event, so this is only for showing another confirmation without a reload.
+ * Starts a new confirmation session and returns its id. A tab gets one by itself on the
+ * first event and keeps it across reloads, so a reload is not counted as another
+ * confirmation and a later "Keep 60 minutes" undoes the right switch.
  * Do not call it in an effect: StrictMode would start two.
  */
 export function startSession(): string {
   // Not crypto.randomUUID, which is missing on plain http, such as a phone on the local network.
   const random = crypto.getRandomValues(new Uint32Array(4))
-  currentSessionId = Array.from(random, (part) => part.toString(36)).join("-")
-  return currentSessionId
+  const sessionId = Array.from(random, (part) => part.toString(36)).join("-")
+  memorySessionId = sessionId
+  try {
+    sessionStorage.setItem(SESSION_KEY, sessionId)
+  } catch {
+    // memorySessionId is enough for this page load.
+  }
+  return sessionId
 }
 
 /**
@@ -63,7 +81,7 @@ export function startSession(): string {
  * The once-per-session rules live here rather than in the hook, so repeated effects are harmless.
  */
 export function track(tracked: TrackedEvent): void {
-  const sessionId = currentSessionId ?? startSession()
+  const sessionId = readSessionId() ?? startSession()
   // Read storage, not memory: another tab may have written since the last storage event.
   const events = readEvents()
   const has = (type: AnalyticsEvent["type"]) =>
