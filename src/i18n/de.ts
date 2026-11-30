@@ -30,6 +30,9 @@ export const de: Dictionary = {
 
   "questions.heading": "Helfen Sie uns bei der Vorbereitung",
   "questions.intro": "Freiwillig, dauert etwa 20 Sekunden.",
+  "questions.privacy":
+    "Wir nutzen Ihre Antworten nur zur Vorbereitung Ihres Termins. Änderungen werden automatisch gespeichert.",
+  "questions.clear": "Antwort löschen",
   "questions.wearsHearingAids": "Tragen Sie bereits Hörgeräte?",
   "questions.wearsHearingAids.yes": "Ja",
   "questions.wearsHearingAids.no": "Nein",
@@ -43,6 +46,7 @@ export const de: Dictionary = {
   "questions.need.quick": "Kurzer Hörcheck",
   "questions.need.notSure": "Ich bin nicht sicher",
 
+  "duration.label": "Termindauer",
   "duration.shortened":
     "Gute Nachricht: Ihr Termin dauert jetzt 30 Minuten, {range} Uhr.",
   "duration.keep60": "60 Minuten behalten",

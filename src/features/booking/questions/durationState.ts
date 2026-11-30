@@ -38,12 +38,12 @@ export const initialDurationState: DurationState = {
   keep60: false,
 }
 
-/** Drops unanswered questions, so `{ need: undefined }` and `{}` are one value. */
+/** Drops unanswered questions, so `{ need: null }`, `{ need: undefined }` and `{}` are one value. */
 export function compactAnswers({
   wearsHearingAids,
   testedRecently,
   need,
-}: Answers): Answers {
+}: { [Id in keyof Answers]: Answers[Id] | null }): Answers {
   return {
     ...(wearsHearingAids && { wearsHearingAids }),
     ...(testedRecently && { testedRecently }),

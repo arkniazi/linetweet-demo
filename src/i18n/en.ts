@@ -28,6 +28,9 @@ export const en = {
 
   "questions.heading": "Help us prepare",
   "questions.intro": "Optional, about 20 seconds.",
+  "questions.privacy":
+    "We use your answers only to prepare your appointment. Changes save automatically.",
+  "questions.clear": "Clear answer",
   "questions.wearsHearingAids": "Do you already wear hearing aids?",
   "questions.wearsHearingAids.yes": "Yes",
   "questions.wearsHearingAids.no": "No",
@@ -41,6 +44,7 @@ export const en = {
   "questions.need.quick": "Quick hearing check",
   "questions.need.notSure": "Not sure",
 
+  "duration.label": "Appointment duration",
   "duration.shortened":
     "Good news: your appointment now takes 30 minutes, {range}.",
   "duration.keep60": "Keep 60 minutes",
